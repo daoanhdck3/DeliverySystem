@@ -1,0 +1,18 @@
+﻿@addTagHelper *, Microsoft.AspNetCore.Mvc.TagHelpers
+<div class="topbar">
+    <label for="navToggle" class="btn toggle">☰</label>
+    <div class="brand">
+        <div class="logo"></div>
+        <span>Admin Console</span>
+    </div>
+    <div class="search">
+        <input placeholder="Tìm kiếm cửa hàng, người dùng, đánh giá…" />
+        <button class="btn">Tìm kiếm</button>
+    </div>
+    <div class="actions">
+        <a class="btn" asp-area="Admin" asp-controller="Kyc" asp-action="Index">KYC</a>
+        <a class="btn" asp-area="Admin" asp-controller="Reviews" asp-action="Index">Đánh giá</a>
+        <a class="btn" asp-area="Admin" asp-controller="Ban" asp-action="Index">Cấm</a>
+        <div class="avatar"></div>
+    </div>
+</div>

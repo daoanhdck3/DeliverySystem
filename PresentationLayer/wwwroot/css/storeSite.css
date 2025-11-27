@@ -1,0 +1,1220 @@
+﻿:root {
+    --bg: #0f1115; /* nền */
+    --panel: #151923; /* khung */
+    --panel-2: #1b2130; /* khung phụ */
+    --text: #e7ecf3; /* chữ chính */
+    --muted: #99a3b3; /* chữ phụ */
+    --brand: #5cd3a6; /* điểm nhấn */
+    --danger: #ff6b6b; /* cảnh báo */
+    --warn: #ffcc66; /* nhắc nhở */
+    --ok: #54d1db; /* xanh thông tin */
+    --border: #273044; /* viền */
+    --shadow: 0 4px 24px rgba(0,0,0,.28);
+    --radius: 16px;
+    --radius-sm: 12px;
+    --h: 56px; /* header height */
+    --w: 260px; /* sidebar width */
+    --w-collapse: 88px; /* sidebar collapsed */
+}
+
+* {
+    box-sizing: border-box
+}
+
+html, body {
+    height: 100%
+}
+
+body {
+    margin: 0;
+    font: 14px/1.5 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    color: var(--text);
+    background: linear-gradient(120deg,#0e1117,#0b1220 50%,#0e141c);
+}
+
+a {
+    color: inherit;
+    text-decoration: none
+}
+
+.app {
+    display: grid;
+    grid-template-rows: var(--h) 1fr;
+    height: 100%
+}
+
+/* Header */
+.topbar {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 16px;
+    padding: 0 16px;
+    background: rgba(21,25,35,.7);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px
+}
+
+    .brand .logo {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: conic-gradient(from 120deg,#5cd3a6,#54d1db,#b29dff);
+        box-shadow: 0 0 0 2px rgba(255,255,255,.06) inset
+    }
+
+    .brand .name {
+        font-weight: 700;
+        letter-spacing: .2px
+    }
+
+.search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    height: 38px;
+    padding: 0 12px;
+    border-radius: 12px;
+    max-width: 640px
+}
+
+    .search input {
+        all: unset;
+        width: 100%;
+        color: var(--text)
+    }
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 10px
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 10px
+}
+
+    .btn.primary {
+        background: linear-gradient(135deg,var(--brand),#52b1ff);
+        color: #051016;
+        font-weight: 700;
+        border: 0
+    }
+
+/* Layout grid */
+.body {
+    display: grid;
+    grid-template-columns: var(--w) 1fr;
+    min-height: 0
+}
+
+/* Sidebar */
+#navToggle {
+    display: none
+}
+
+.sidebar {
+    position: relative;
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    min-height: calc(100vh - var(--h));
+}
+
+.sidebar-inner {
+    position: sticky;
+    top: calc(var(--h) + 0px);
+    padding: 14px
+}
+
+.me {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    padding: 10px;
+    border-radius: 12px;
+    margin-bottom: 10px
+}
+
+    .me .avatar {
+        width: 34px;
+        height: 34px;
+        border-radius: 10px;
+        background: linear-gradient(135deg,#52b1ff,#b29dff)
+    }
+
+    .me .info {
+        display: grid;
+    }
+
+        .me .info .role {
+            font-size: 12px;
+            color: var(--muted)
+        }
+
+.menu {
+    display: grid;
+    gap: 6px;
+    margin-top: 10px
+}
+
+    .menu .item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        color: var(--muted);
+        border: 1px solid transparent
+    }
+
+        .menu .item:hover {
+            background: #1a2030;
+            color: var(--text);
+            border-color: var(--border)
+        }
+
+        .menu .item.active {
+            background: linear-gradient(135deg, rgba(92,211,166,.14), rgba(82,177,255,.12));
+            color: var(--text);
+            border-color: rgba(82,177,255,.25)
+        }
+
+    .menu .icon {
+        width: 18px;
+        height: 18px;
+        border-radius: 4px;
+        background: linear-gradient(135deg,#5cd3a6,#54d1db);
+        opacity: .9
+    }
+
+/* Content */
+.content {
+    padding: 18px
+}
+
+.breadcrumb {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    color: var(--muted);
+    font-size: 13px
+}
+
+.page-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 10px 0 16px
+}
+
+.page-title {
+    font-size: 20px;
+    font-weight: 800
+}
+
+.page-actions {
+    display: flex;
+    gap: 10px
+}
+
+.grid {
+    display: grid;
+    gap: 16px
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0,1fr));
+    gap: 16px
+}
+
+.card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: var(--shadow)
+}
+
+.metric {
+    display: grid;
+    gap: 6px
+}
+
+    .metric .label {
+        color: var(--muted);
+        font-size: 12px
+    }
+
+    .metric .value {
+        font-size: 22px;
+        font-weight: 800
+    }
+
+    .metric .delta {
+        font-size: 12px
+    }
+
+.delta.up {
+    color: var(--brand)
+}
+
+.delta.down {
+    color: var(--danger)
+}
+
+.section {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+}
+
+    .section .header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--border)
+    }
+
+    .section .title {
+        font-weight: 700
+    }
+
+.table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0
+}
+
+    .table th, .table td {
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--border);
+        text-align: left
+    }
+
+    .table th {
+        color: var(--muted);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: .4px
+    }
+
+.badge {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    border: 1px solid var(--border);
+    background: var(--panel-2)
+}
+
+    .badge.ok {
+        background: rgba(92,211,166,.12);
+        border-color: rgba(92,211,166,.3)
+    }
+
+    .badge.warn {
+        background: rgba(255,204,102,.14);
+        border-color: rgba(255,204,102,.3)
+    }
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .cards {
+        grid-template-columns: repeat(2, minmax(0,1fr))
+    }
+}
+
+@media (max-width: 980px) {
+    .body {
+        grid-template-columns: var(--w-collapse) 1fr
+    }
+
+    .sidebar .text {
+        display: none
+    }
+}
+
+@media (max-width: 720px) {
+    .cards {
+        grid-template-columns: 1fr
+    }
+
+    .topbar {
+        grid-template-columns: 1fr auto
+    }
+
+    .brand {
+        display: none
+    }
+
+    .body {
+        grid-template-columns: 1fr
+    }
+
+    .sidebar {
+        position: fixed;
+        inset: var(--h) 0 0 0;
+        width: 100%;
+        transform: translateX(-100%);
+        transition: .25s ease;
+        z-index: 30
+    }
+
+    #navToggle:checked ~ .body .sidebar {
+        transform: none
+    }
+
+    .content {
+        padding: 14px
+    }
+}
+/* Helpers used by CategoryPicker */
+.hidden {
+    display: none
+}
+
+.help {
+    font-size: 12px;
+    color: var(--muted)
+}
+
+.muted {
+    color: var(--muted)
+}
+
+.pill {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(92,211,166,.14);
+    border: 1px solid rgba(92,211,166,.3);
+    font-size: 12px
+}
+
+.skeleton {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(90deg, rgba(255,255,255,.06), rgba(255,255,255,.02) 40%, rgba(255,255,255,.06));
+    height: 38px;
+    border-radius: 12px;
+    border: 1px solid var(--border)
+}
+
+    .skeleton::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        animation: shimmer 1.4s infinite linear;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent)
+    }
+
+@keyframes shimmer {
+    0% {
+        transform: translateX(-100%)
+    }
+
+    100% {
+        transform: translateX(100%)
+    }
+}
+
+.hidden {
+    display: none
+}
+
+.muted {
+    color: var(--muted)
+}
+
+.pill {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(92,211,166,.14);
+    border: 1px solid rgba(92,211,166,.3);
+    font-size: 12px
+}
+
+.skeleton {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(90deg, rgba(255,255,255,.06), rgba(255,255,255,.02) 40%, rgba(255,255,255,.06));
+    height: 38px;
+    border-radius: 12px;
+    border: 1px solid var(--border)
+}
+
+    .skeleton::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        animation: shimmer 1.4s infinite linear;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent)
+    }
+
+@keyframes shimmer {
+    0% {
+        transform: translateX(-100%)
+    }
+
+    100% {
+        transform: translateX(100%)
+    }
+}
+
+/* ========== Inputs / Selects / Textareas (dark, rounded, subtle ring) ========== */
+:root {
+    --bg: #0f1115;
+    --panel: #151923;
+    --panel-2: #1b2130;
+    --text: #e7ecf3;
+    --muted: #99a3b3;
+    --brand: #5cd3a6;
+    --brand-2: #52b1ff;
+    --danger: #ff6b6b;
+    --warn: #ffcc66;
+    --border: #273044;
+    --ring: rgba(82,177,255,.45);
+}
+
+/* Base */
+input[type="text"], input[type="number"], input[type="date"], input[type="datetime-local"],
+input[type="email"], input[type="password"], select, textarea {
+    width: 100%;
+    color: var(--text);
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 10px 12px;
+    outline: none;
+    transition: border-color .15s ease, box-shadow .15s ease, background .15s ease, transform .05s ease;
+    box-shadow: 0 0 0 0 rgba(0,0,0,0);
+}
+
+    input:hover, select:hover, textarea:hover {
+        border-color: #32405b;
+    }
+
+    input:focus, select:focus, textarea:focus {
+        border-color: var(--brand-2);
+        box-shadow: 0 0 0 3px var(--ring);
+        background: #1c2434;
+    }
+
+/* Placeholder */
+::placeholder {
+    color: #7f8aa1;
+    opacity: .9;
+}
+
+/* Disabled / Readonly */
+input:disabled, select:disabled, textarea:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+}
+
+/* Number spinners (ẩn cho gọn) */
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type=number] {
+    -moz-appearance: textfield;
+}
+
+/* Select: custom arrow nhẹ */
+select {
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, #9fb4d6 50%), linear-gradient(135deg, #9fb4d6 50%, transparent 50%), linear-gradient(to right, transparent, transparent);
+    background-position: calc(100% - 22px) 17px, calc(100% - 14px) 17px, calc(100% - 44px) 0.5em;
+    background-size: 8px 8px, 8px 8px, 1px 1.6em;
+    background-repeat: no-repeat;
+    padding-right: 40px;
+}
+
+/* Textarea height mượt */
+textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+/* Label & help text */
+label {
+    display: block;
+    margin: 8px 0 6px;
+    color: var(--muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+}
+
+.help {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 6px;
+}
+
+/* Validation (ASP.NET MVC) */
+.input-validation-error,
+input.input-validation-error,
+select.input-validation-error,
+textarea.input-validation-error {
+    border-color: var(--danger) !important;
+    box-shadow: 0 0 0 3px rgba(255,107,107,.25) !important;
+    background: #22171a;
+}
+
+.field-validation-error, .text-danger {
+    color: var(--danger) !important;
+    font-size: 12px;
+    margin-top: 6px;
+    display: block;
+}
+
+/* Buttons (đồng bộ layout) */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    transition: .15s ease;
+}
+
+    .btn:hover {
+        transform: translateY(-1px);
+        border-color: #32405b;
+    }
+
+    .btn.primary {
+        border: 0;
+        font-weight: 700;
+        color: #051016;
+        background: linear-gradient(135deg, var(--brand), var(--brand-2));
+        box-shadow: 0 6px 24px rgba(82,177,255,.18);
+    }
+
+/* Cards & layout bits (để form trông gọn) */
+.card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+@media (max-width: 960px) {
+    .row {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Helpers đã dùng trong picker */
+.hidden {
+    display: none
+}
+
+.muted {
+    color: var(--muted)
+}
+
+.pill {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(92,211,166,.14);
+    border: 1px solid rgba(92,211,166,.3);
+    font-size: 12px
+}
+
+.skeleton {
+    position: relative;
+    overflow: hidden;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(90deg, rgba(255,255,255,.06), rgba(255,255,255,.02) 40%, rgba(255,255,255,.06));
+    border: 1px solid var(--border)
+}
+
+    .skeleton::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        animation: shimmer 1.4s infinite linear;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,.08), transparent)
+    }
+
+@keyframes shimmer {
+    0% {
+        transform: translateX(-100%)
+    }
+
+    100% {
+        transform: translateX(100%)
+    }
+}
+/* === ORANGE–WHITE THEME (variables only, no layout change) === */
+:root {
+    /* Base surfaces */
+    --bg: #ffffff; /* nền trắng */
+    --panel: #ffffff; /* khung trắng */
+    --panel-2: #fafbff; /* khung phụ gần trắng */
+    --card: #ffffff; /* (nếu có dùng) */
+    /* Text */
+    --text: #202020; /* chữ đen xám */
+    --muted: #9aa0a6; /* chữ phụ xám nhạt dễ đọc */
+    /* Brand & accents (cam chủ đạo) */
+    --brand: #ff7b00; /* CAM tươi */
+    --brand-2: #ff9a3d; /* cam nhạt hơn (dùng cho gradient/hover) */
+    --ok: #ff7b00; /* xanh thông tin → quy về cam để nhất quán */
+    /* States */
+    --danger: #ff5252; /* đỏ cảnh báo */
+    --warn: #ffb74d; /* cam cảnh báo nhạt */
+    /* Lines & effects */
+    --border: #ffe0c2; /* viền cam phấn rất nhạt */
+    --ring: rgba(255,123,0,.35); /* focus ring theo cam */
+    --shadow: 0 4px 24px rgba(255,140,0,.12);
+}
+
+/* (tuỳ chọn, không đổi layout) – nền trang tươi nhưng nhẹ */
+body {
+    background: linear-gradient(120deg,#ffffff,#fff7f2 55%,#ffffff) !important;
+    color: var(--text);
+}
+
+/* Logo giữ hiệu ứng nhưng chuyển dải màu sang cam */
+.brand .logo {
+    background: conic-gradient(from 120deg, var(--brand), var(--brand-2), #ffd0a1) !important;
+}
+/* === HOVER FIXES for ORANGE–WHITE THEME === */
+
+/* ----- Buttons ----- */
+.btn {
+    transition: background 0.2s ease, color 0.2s ease, transform 0.1s ease;
+}
+
+    .btn:hover {
+        background: #fff4eb !important; /* sáng nhẹ khi hover */
+        border-color: var(--brand) !important;
+        color: var(--brand) !important;
+        transform: translateY(-1px);
+    }
+
+    .btn.primary:hover {
+        background: linear-gradient(135deg, #ff8b1e, #ff7b00) !important;
+        color: #fff !important;
+        box-shadow: 0 4px 16px rgba(255, 123, 0, 0.25);
+    }
+
+    .btn.warn:hover {
+        background: linear-gradient(135deg, #ffca5c, #ffb300) !important;
+        color: #4d2b00 !important;
+        border-color: #ffb74d !important;
+    }
+
+    .btn.success:hover {
+        background: #e8f5e9 !important;
+        color: #2e7d32 !important;
+    }
+
+    .btn.danger:hover {
+        background: #ffebee !important;
+        color: #c62828 !important;
+    }
+
+/* ----- Menu / Sidebar Items ----- */
+.menu .item:hover {
+    background: #fff7ef !important;
+    color: var(--brand) !important;
+    border-color: var(--border) !important;
+}
+
+.menu .item.active {
+    background: linear-gradient(135deg, rgba(255, 123, 0, 0.12), rgba(255, 154, 61, 0.12)) !important;
+    border-color: rgba(255, 123, 0, 0.25) !important;
+    color: var(--brand) !important;
+}
+
+.menu .icon {
+    background: var(--brand) !important;
+    opacity: 0.9;
+}
+
+/* ----- Table rows ----- */
+.table tbody tr:hover {
+    background: #fff6eb !important;
+    transition: background 0.2s ease;
+}
+
+/* ----- Links ----- */
+a:hover {
+    color: var(--brand) !important;
+    text-decoration: underline;
+}
+
+/* ----- Input / Search field hover & focus ----- */
+.search:hover,
+.input:hover,
+input:hover,
+select:hover,
+textarea:hover {
+    border-color: var(--brand) !important;
+    background: #fffefb !important;
+}
+
+.search:focus-within,
+.input:focus-within,
+input:focus,
+select:focus,
+textarea:focus {
+    border-color: var(--brand) !important;
+    box-shadow: 0 0 0 3px rgba(255, 123, 0, 0.25) !important;
+}
+
+/* ----- Card hover (nếu có) ----- */
+.card:hover {
+    box-shadow: 0 4px 20px rgba(255, 123, 0, 0.15);
+    border-color: var(--brand);
+}
+
+/* ----- Chip hover ----- */
+.chip:hover {
+    background: #fff6e8 !important;
+    border-color: var(--brand) !important;
+    color: var(--brand) !important;
+}
+
+/* ----- Sidebar collapse toggle (nếu dùng) ----- */
+.sidebar:hover {
+    border-right-color: var(--brand);
+}
+/* === UNIVERSAL STATE FIXES for ORANGE–WHITE THEME === */
+
+/* ---------- Buttons ---------- */
+.btn {
+    transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease, transform 0.1s ease;
+}
+
+    .btn:hover {
+        background: #fff4eb !important;
+        color: var(--brand) !important;
+        border-color: var(--brand) !important;
+        transform: translateY(-1px);
+    }
+
+    .btn:active {
+        background: #ffd8b0 !important;
+        border-color: #ff9a3d !important;
+        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.15);
+        transform: translateY(0);
+    }
+
+    .btn:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(255, 123, 0, 0.25) !important;
+        border-color: var(--brand);
+    }
+
+    .btn:disabled,
+    .btn.disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        background: #f5f5f5 !important;
+        color: #bbb !important;
+        border-color: #eee !important;
+    }
+
+    .btn.primary {
+        background: linear-gradient(135deg, var(--brand), var(--brand-2));
+        color: #fff;
+        border: none;
+    }
+
+        .btn.primary:hover {
+            background: linear-gradient(135deg, #ff8b1e, #ff7b00) !important;
+            color: #fff;
+            box-shadow: 0 4px 16px rgba(255, 123, 0, 0.25);
+        }
+
+        .btn.primary:active {
+            background: #ff6600 !important;
+        }
+
+        .btn.primary:focus {
+            box-shadow: 0 0 0 3px rgba(255, 123, 0, 0.3);
+        }
+
+/* ---------- Sidebar / Menu ---------- */
+.menu .item {
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+    .menu .item:hover {
+        background: #fff7ef !important;
+        color: var(--brand) !important;
+        border-color: var(--border) !important;
+    }
+
+    .menu .item.active,
+    .menu .item:active {
+        background: linear-gradient(135deg, rgba(255, 123, 0, 0.14), rgba(255, 154, 61, 0.12)) !important;
+        color: var(--brand) !important;
+        border-color: rgba(255, 123, 0, 0.25) !important;
+    }
+
+    .menu .item:focus-visible {
+        outline: 2px solid rgba(255, 123, 0, 0.4);
+        outline-offset: 2px;
+    }
+
+/* ---------- Inputs / Search ---------- */
+.search,
+.input,
+input,
+select,
+textarea {
+    transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .search:hover,
+    .input:hover,
+    input:hover,
+    select:hover,
+    textarea:hover {
+        border-color: var(--brand);
+    }
+
+    .search:focus-within,
+    .input:focus-within,
+    input:focus,
+    select:focus,
+    textarea:focus {
+        border-color: var(--brand);
+        box-shadow: 0 0 0 3px rgba(255, 123, 0, 0.25);
+        background: #fffdf9;
+    }
+
+    input:disabled,
+    select:disabled,
+    textarea:disabled {
+        background: #f8f8f8;
+        border-color: #e0e0e0;
+        cursor: not-allowed;
+    }
+
+/* ---------- Card ---------- */
+.card {
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .card:hover {
+        box-shadow: 0 4px 16px rgba(255, 140, 0, 0.15);
+        border-color: var(--brand);
+    }
+
+    .card:active {
+        box-shadow: inset 0 2px 6px rgba(255, 123, 0, 0.2);
+        border-color: #ff9a3d;
+    }
+
+/* ---------- Table ---------- */
+.table tbody tr {
+    transition: background 0.2s ease;
+}
+
+    .table tbody tr:hover {
+        background: #fff6eb !important;
+    }
+
+    .table tbody tr:active {
+        background: #ffe5cc !important;
+    }
+
+.table th {
+    color: #ff7b00;
+}
+
+/* ---------- Chips / Badges ---------- */
+.chip {
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+    .chip:hover {
+        background: #fff6e8 !important;
+        border-color: var(--brand) !important;
+        color: var(--brand) !important;
+    }
+
+    .chip:active {
+        background: #ffd8b0 !important;
+        color: #fff !important;
+        border-color: #ff9a3d !important;
+    }
+
+/* ---------- Links ---------- */
+a {
+    transition: color 0.15s ease, text-decoration 0.15s ease;
+}
+
+    a:hover {
+        color: var(--brand);
+        text-decoration: underline;
+    }
+
+    a:active {
+        color: #ff9a3d;
+    }
+
+/* ---------- Sidebar collapse toggle (if any) ---------- */
+.sidebar:hover {
+    border-right-color: var(--brand);
+}
+
+/* ---------- Scrollbar (optional polish) ---------- */
+::-webkit-scrollbar-thumb:hover {
+    background: var(--brand);
+}
+
+::-webkit-scrollbar-thumb:active {
+    background: #ff9a3d;
+}
+
+/* ====== Toast / Notification ====== */
+.toast {
+    position: fixed;
+    top: 80px;
+    right: 24px;
+    z-index: 9999;
+    opacity: 0;
+    transform: translateX(100%);
+    transition: transform .3s ease, opacity .3s ease;
+    min-width: 260px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-weight: 500;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 1px solid var(--border);
+}
+
+    .toast.show {
+        transform: translateX(0);
+        opacity: 1;
+    }
+
+    .toast.success {
+        background: rgba(92,211,166,.14);
+        border-color: rgba(92,211,166,.35);
+        color: var(--brand);
+    }
+
+    .toast.error {
+        background: rgba(255,107,107,.12);
+        border-color: rgba(255,107,107,.3);
+        color: var(--danger);
+    }
+
+.toast-content {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+/* Chống mọi overlay vô tình đè inputs trong content */
+.content * {
+    pointer-events: auto !important;
+}
+
+.content .skeleton, .content .skeleton::after {
+    pointer-events: none !important;
+}
+
+.table td {
+    position: relative;
+}
+
+.table input, .table select, .table textarea {
+    position: relative;
+    z-index: 10;
+}
+
+label {
+    pointer-events: none;
+}
+
+    label > input, label > select, label > textarea {
+        pointer-events: auto;
+    }
+.table td {
+    position: relative;
+}
+
+.table input, .table select, .table textarea {
+    position: relative;
+    z-index: 10;
+    pointer-events: auto;
+}
+
+.skeleton, .skeleton::after {
+    pointer-events: none;
+}
+/* ===== MATRIX LISTS (áp dụng chung cho Sizes & Addons) ===== */
+.matrix {
+    --gap: 8px;
+    display: grid;
+    gap: var(--gap);
+    align-items: center;
+}
+
+    .matrix .head {
+        font-size: 12px;
+        color: var(--muted);
+        text-transform: uppercase;
+    }
+
+/* mỗi hàng là "contents" để các ô bám lưới cha */
+.matrix-row {
+    display: contents;
+}
+
+/* cột cho từng màn (desktop) */
+.matrix.sizes {
+    --cols: 120px 1fr 110px 110px 120px 140px;
+}
+
+.matrix.addons {
+    --cols: 200px 1fr 140px 140px;
+}
+
+/* gán lưới */
+.matrix.sizes {
+    grid-template-columns: var(--cols);
+}
+
+.matrix.addons {
+    grid-template-columns: var(--cols);
+}
+
+/* input/ select trong lưới – đảm bảo click/focus, full width */
+.matrix input,
+.matrix select,
+.matrix textarea {
+    width: 100%;
+    min-width: 0; /* tránh tràn cột khi text dài */
+    position: relative;
+    z-index: 1;
+    pointer-events: auto;
+}
+
+/* đồng bộ chiều cao */
+.matrix input,
+.matrix select {
+    height: 38px;
+}
+
+/* table fallback (nếu còn dùng table ở đâu) */
+.table td {
+    position: relative;
+}
+
+.table input, .table select, .table textarea {
+    position: relative;
+    z-index: 1;
+    pointer-events: auto;
+    width: 100%;
+    min-width: 0;
+}
+
+/* chống mọi overlay vô tình đè lên input */
+.skeleton, .skeleton::after {
+    pointer-events: none;
+}
+
+/* Responsive: gom cột trên mobile */
+@media (max-width: 900px) {
+    .matrix.sizes {
+        --cols: 1fr 1fr 1fr;
+    }
+
+    .matrix.addons {
+        --cols: 1fr 1fr;
+    }
+    /* nhãn đầu dòng hiển thị theo hàng */
+    .matrix .head {
+        white-space: nowrap;
+    }
+}
+
+/* thêm một chút khoảng cách cho nút thêm dòng */
+.matrix-actions {
+    margin-top: 10px;
+}
+/* Size Options: cân cột đẹp hơn */
+.matrix.sizes {
+    /* code | name rộng | m3 | m2 | kg | price */
+    grid-template-columns: 120px minmax(280px,2fr) 110px 110px 120px 160px;
+}
+
+    /* header không bị xuống dòng lặt vặt */
+    .matrix.sizes .head {
+        white-space: nowrap;
+    }
+
+    /* canh phải các ô số cho dễ đọc */
+    .matrix.sizes input[type="number"] {
+        text-align: right;
+    }
+
+    /* khoảng cách dọc giữa 2 hàng cho thoáng */
+    .matrix.sizes .matrix-row > * {
+        margin-top: 4px;
+    }
+
+/* Mobile: gom 2–3 cột một hàng cho dễ nhập */
+@media (max-width: 900px) {
+    .matrix.sizes {
+        grid-template-columns: 1fr 1fr 1fr;
+    }
+}

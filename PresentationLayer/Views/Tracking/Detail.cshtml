@@ -1,0 +1,536 @@
+﻿@using DataAccessLayer.Enums
+@using ServiceLayer.Dtos.OrderTracking
+@model OrderTrackingViewModel
+@{
+    ViewData["Title"] = "Chi tiết đơn hàng";
+    
+    var itemCount = Model.Items.Count;
+    var checkInCount = Model.Items.Count(oi => oi.IncidentReports.Any(x => x.Status == ReportStatus.CheckIn));
+    var checkInAlready = itemCount == checkInCount;
+    
+    
+    var checkOutCount = Model.Items.Count(oi => oi.IncidentReports.Any(x => x.Status == ReportStatus.CheckOut));
+    var checkOutAlready = itemCount == checkOutCount;
+}
+
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h3>Chi tiết đơn hàng <code>@Model.OrderCode</code></h3>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-@Model.StatusColor fs-6">@Model.StatusDisplay</span>
+                    @if (Model.ContractInfo?.QuotationId != null)
+                    {
+                        <a class="btn btn-sm btn-outline-primary"
+                           href="@Url.Action("Detail", "Quotation", new { id = Model.ContractInfo.QuotationId })">
+                            Xem báo giá
+                        </a>
+                    }
+                    @if (Model.Status is StatusValue.Pending or StatusValue.Revised)
+                    {
+                        <a class="btn btn-sm btn-warning"
+                           href="@Url.Action("Detail", "Quotation", new { id = Model.ContractInfo?.QuotationId ?? Guid.Empty })">
+                            Tiếp tục xác nhận
+                        </a>
+                    }
+                    @if (Model.Status == StatusValue.AwaitingPayment)
+                    {
+                        <a class="btn btn-sm btn-success"
+                           href="@Url.Action("Index", "Payment", new { orderId = Model.Id })">
+                            Thanh toán ngay
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Left Column: Order Info & Timeline -->
+        <div class="col-lg-8">
+            <!-- Order Information -->
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-info-circle"></i> Thông tin đơn hàng</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Khách hàng:</strong> @Model.CustomerName<br>
+                            <strong>Số điện thoại:</strong> @Model.CustomerPhone<br>
+                            <strong>Cửa hàng:</strong> @Model.StoreName
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Ngày tạo:</strong> @Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")<br>
+                            <strong>Tổng tiền:</strong> <span
+                                class="text-danger fw-bold">@Model.TotalAmount.ToString("N0") VNĐ</span><br>
+                            @if (Model.DistanceKm.HasValue)
+                            {
+                                <strong>Khoảng cách:</strong>
+                                @Model.DistanceKm.Value.ToString("F1")
+                                @::km
+                            }
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="border rounded p-3">
+                                <h6 class="text-primary"><i class="fas fa-map-marker-alt"></i> Địa chỉ giao hàng</h6>
+                                <p class="mb-0">@Model.DropoffAddress</p>
+                                @if (Model.DeliveryDate.HasValue)
+                                {
+                                    <small class="text-muted">Ngày
+                                        lấy: @Model.DeliveryDate.Value.ToString("dd/MM/yyyy HH:mm")</small>
+                                }
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="border rounded p-3">
+                                <h6 class="text-success"><i class="fas fa-map-marker-alt"></i> Địa chỉ nhận hàng</h6>
+                                <p class="mb-0">@Model.PickupAddress</p>
+                                @if (Model.PickupDate.HasValue)
+                                {
+                                    <small class="text-muted">Ngày
+                                        trả: @Model.PickupDate.Value.ToString("dd/MM/yyyy HH:mm")</small>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Check-in/Check-out Info -->
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-clock"></i> Thông tin Check-in / Check-out</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-sign-in-alt text-primary fs-3 me-3"></i>
+                                <div>
+                                    <strong>Check-in:</strong><br>
+                                    @if (Model.CheckOutTime.HasValue)
+                                    {
+                                        <span
+                                            class="text-success">@Model.CheckOutTime.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Chưa check-in</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <i class="fas fa-sign-out-alt text-success fs-3 me-3"></i>
+                                <div>
+                                    <strong>Check-out:</strong><br>
+                                    @if (Model.CheckInTime.HasValue)
+                                    {
+                                        <span
+                                            class="text-success">@Model.CheckInTime.Value.ToString("dd/MM/yyyy HH:mm")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">Chưa check-out</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Items List -->
+            <div class="card mb-4">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-box"></i> Danh sách hàng hóa</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                            <tr>
+                                <th>Tên hàng</th>
+                                <th>Mô tả</th>
+                                <th>SL</th>                         
+                                <th>Báo cáo</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            @foreach (var item in Model.Items)
+                            {
+                                <tr>
+                                    <td>@item.ItemName</td>
+                                    <td>@item.Description</td>
+                                    <td>@item.Quantity</td>
+                                    
+                                    <td>
+                                        @if (item.IncidentReports.Count > 0)
+                                        {
+                                            <button class="btn btn-sm btn-danger"
+                                                    data-bs-toggle="modal"
+                                                    data-bs-target="#incidentModal_@item.Id">
+                                                Xem báo cáo
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-success">Bình thường</span>
+                                        }
+                                    </td>
+
+                                </tr>
+                            }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column: Timeline & Contract -->
+        <div class="col-lg-4">
+            <!-- Contract Info -->
+            @if (Model.ContractInfo != null)
+            {
+                <div class="card mb-4">
+                    <div class="card-header bg-light">
+                        <h5 class="mb-0"><i class="fas fa-file-contract"></i> Thông tin hợp đồng</h5>
+                    </div>
+                    <div class="card-body">
+                        <dl class="row mb-0">
+                            <dt class="col-5">Mã báo giá:</dt>
+                            <dd class="col-7">
+                                <code>@Model.ContractInfo.QuotationId?.ToString().Substring(0, 8).ToUpper()</code></dd>
+
+                            <dt class="col-5">Hiệu lực đến:</dt>
+                            <dd class="col-7">
+                                @Model.ContractInfo.ValidUntil?.ToString("dd/MM/yyyy")
+                                @if (Model.ContractInfo.IsExpired)
+                                {
+                                    <span class="badge bg-danger">Hết hạn</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-success">Còn @Model.ContractInfo.DaysRemaining ngày</span>
+                                }
+                            </dd>
+
+                            <dt class="col-5">Trạng thái:</dt>
+                            <dd class="col-7">
+                                <span class="badge bg-info">@Model.ContractInfo.ContractStatus</span>
+                            </dd>
+
+                            <dt class="col-5">Giá trị:</dt>
+                            <dd class="col-7 text-danger fw-bold">@Model.ContractInfo.ContractAmount.ToString("N0") VNĐ</dd>
+                        </dl>
+                    </div>
+                </div>
+            }
+
+            <!-- Timeline -->
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0"><i class="fas fa-history"></i> Lịch sử theo dõi</h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        @foreach (var evt in Model.TrackingEvents)
+                        {
+                            <div class="timeline-item">
+                                <div class="timeline-marker bg-@evt.Color">
+                                    <i class="fas @evt.Icon"></i>
+                                </div>
+                                <div class="timeline-content">
+                                    <h6 class="mb-1">@evt.EventType</h6>
+                                    <p class="mb-1">@evt.Description</p>
+                                    @if (!string.IsNullOrEmpty(evt.Location))
+                                    {
+                                        <small class="text-muted"><i class="fas fa-map-marker-alt"></i> @evt.Location
+                                        </small>
+
+                                        <br>
+                                    }
+                                    <small class="text-muted">@evt.EventTime.ToString("dd/MM/yyyy HH:mm")</small>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@foreach (var item in Model.Items)
+{
+    if (item.IncidentReports.Count > 0)
+    {
+        <div class="modal fade" id="incidentModal_@item.Id" tabindex="-1">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            Báo cáo - @item.ItemName
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        @foreach (var report in item.IncidentReports)
+                        {
+                            <div class="border rounded p-3 mb-4">
+
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="fw-bold">Mã báo cáo: <code>@report.Id.ToString().Substring(0, 8)</code></span>
+                                    <span
+                                        class="badge bg-@(report.Status == ReportStatus.Pending ? "warning" : "success")">
+                                        @report.Status
+                                    </span>
+                                </div>
+
+                                @if (report.Status != ReportStatus.CheckIn && report.Status != ReportStatus.CheckOut)
+                                {
+                                    <p class="mb-1"><strong>Loại báo cáo:</strong> @ItemReportTypeExtensions.ToStringForType(report.ItemReportType)</p>
+                                }
+                                <p class="mb-1"><strong>Mô tả:</strong> @report.Description</p>
+
+                                @if (!string.IsNullOrEmpty(report.ImageUrl))
+                                {
+                                    <div class="mb-2">
+                                        <strong>Ảnh minh chứng:</strong><br/>
+                                        <img src="@report.ImageUrl" class="img-thumbnail mt-2"
+                                             style="max-width: 200px"/>
+                                    </div>
+                                }
+
+                                <p class="mb-1"><strong>Ngày báo
+                                        cáo:</strong> @report.ReportedAt.ToString("dd/MM/yyyy HH:mm")</p>
+
+                                @if (report.IsReturned || report.IsCompensated)
+                                {
+                                    <div class="mt-2">
+                                        <span class="badge bg-info">Đã xử lý</span>
+                                        @if (report.IsReturned)
+                                        {
+                                            <span class="badge bg-secondary">Đã hoàn/ký gửi hàng</span>
+                                        }
+                                        @if (report.IsCompensated)
+                                        {
+                                            <span
+                                                class="badge bg-success">Đã bồi thường @report.CompensationAmount?.ToString("N0") VNĐ</span>
+                                        }
+                                    </div>
+                                }
+
+                                <!-- Hiển thị lịch sử xử lý -->
+                                @if (report.Actions.Any())
+                                {
+                                    <div class="mt-3">
+                                        <h6>Lịch sử xử lý</h6>
+                                        <table class="table table-sm table-bordered">
+                                            <thead>
+                                            <tr>
+                                                <th>Thao tác</th>
+                                                <th>Ghi chú</th>
+                                                <th>Ngày thực hiện</th>
+                                                <th>Người gửi</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody>
+                                            @foreach (var action in report.Actions)
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        @(
+                                                        action.ActionType switch
+                                                        {
+                                                            ItemReportActionType.ConfirmDamage => "Xác nhận hư hỏng",
+                                                            ItemReportActionType.ReturnItem => "Hoàn trả hàng",
+                                                            ItemReportActionType.Compensate => "Đền bù",
+                                                            ItemReportActionType.Close => "Đóng khiếu nại",
+                                                            ItemReportActionType.Accepted => "Xác nhận",
+                                                            ItemReportActionType.Rejected => "Từ chối",
+                                                            _ => action.ActionType.ToString()
+                                                        }
+                                                        )
+                                                    </td>
+                                                    <td>@action.Note</td>
+                                                    <td>@action.ActionDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                                    <td>@(action.StaffEmail ?? "-")</td>
+                                                </tr>
+                                            }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <p class="text-muted fst-italic mt-2">Chưa có hành động xử lý nào.</p>
+                                }
+                            </div>
+                            
+                            @if (Model.Status != StatusValue.Completed && (report.Status != ReportStatus.Done && 
+                                                                           report.Status != ReportStatus.CheckIn && report.Status != ReportStatus.CheckOut))
+                            {
+                                <form method="post" asp-controller="Tracking" asp-action="AddAction">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">Gửi phản hồi</h5>
+                                </div>
+
+                                <div class="modal-body">
+
+                                    <input type="hidden" name="IncidentReportId" value="@report.Id"/>
+                                    <input type="hidden" name="OrderId" value="@Model.Id"/>
+
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Loại hành động</label>
+                                        <select class="form-select action-type" name="ActionType" required data-item-price="@item.Subtotal">
+                                            <option value="">-- Chọn loại hành động --</option>
+                                            <option value="0">Xác nhận hư hỏng</option>
+                                            @* <option value="1">Hoàn trả hàng</option> *@
+                                            <option value="2">Đền bù</option>
+                                            <option value="4">Xác nhận</option>
+                                            <option value="5">Từ chối</option>
+                                            @* <option value="3">Đóng khiếu nại</option> *@
+                                        </select>
+                                    </div>
+
+                                    <!-- Khối bồi thường (ẩn mặc định) -->
+                                    <div class="compensate-box d-none">
+                                        <label class="form-label">Mức độ thiệt hại</label>
+                                        <div class="form-check">
+                                            <input class="form-check-input compensate-level" type="radio" name="CompensationLevel" value="light">
+                                            <label class="form-check-label">Nhẹ (30% – 50%)</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input compensate-level" type="radio" name="CompensationLevel" value="heavy">
+                                            <label class="form-check-label">Nặng (70% – 90%)</label>
+                                        </div>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label class="form-label">Ghi chú</label>
+                                        <textarea class="form-control note" name="Note" rows="3"
+                                                  required></textarea>
+                                    </div>
+
+                                </div>
+
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                        Hủy
+                                    </button>
+                                    <button type="submit" class="btn btn-primary">Xác nhận</button>
+                                </div>
+                            </form>
+                            }
+                            
+                        }
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+    }
+}
+
+
+
+<style>
+    .timeline {
+        position: relative;
+        padding-left: 40px;
+    }
+
+    .timeline:before {
+        content: '';
+        position: absolute;
+        left: 20px;
+        top: 0;
+        bottom: 0;
+        width: 2px;
+        background: #dee2e6;
+    }
+
+    .timeline-item {
+        position: relative;
+        margin-bottom: 30px;
+    }
+
+    .timeline-marker {
+        position: absolute;
+        left: -30px;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 14px;
+    }
+
+    .timeline-content {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+    }
+
+    .bg-warning {
+        background-color: #ffc107 !important;
+    }
+
+    .bg-info {
+        background-color: #0dcaf0 !important;
+    }
+
+    .bg-primary {
+        background-color: #0d6efd !important;
+    }
+
+    .bg-success {
+        background-color: #198754 !important;
+    }
+
+    .bg-danger {
+        background-color: #dc3545 !important;
+    }
+</style>
+
+<script>
+document.addEventListener("change", function (e) {
+    const select = e.target.closest(".action-type");
+    if (select) {
+        const box = select.closest("form").querySelector(".compensate-box");
+        if (select.value === "2") { // Compensate
+            box.classList.remove("d-none");
+        } else {
+            box.classList.add("d-none");
+        }
+    }
+
+    if (e.target.classList.contains("compensate-level")) {
+        const form = e.target.closest("form");
+        const price = parseFloat(form.querySelector(".action-type").dataset.itemPrice);
+        const input = form.querySelector(".note");
+
+        let percent = 0;
+        if (e.target.value === "light") {
+            percent = 0.4; // FE chọn mức 40% trung bình
+        } else if (e.target.value === "heavy") {
+            percent = 0.8; // FE chọn mức 80% trung bình
+        }
+        input.value = "Tôi muốn số tiền đền bù là " + Math.round(price * percent) + " VNĐ";
+    }
+});
+</script>

@@ -1,0 +1,314 @@
+﻿@model RegisterViewModel
+@{
+    ViewData["Title"] = "Đăng ký";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+@section Styles {
+    <link rel="stylesheet" href="~/css/vcn-auth.css" asp-append-version="true" />
+}
+<div class="register-page">
+    <div class="background-illustration">
+        <!-- Nội dung giữ nguyên... -->
+    </div>
+
+    <div class="register-container">
+        <div class="register-logo">
+            <div class="register-logo-text">
+                <div class="register-logo-icon"></div>
+                VCN
+            </div>
+        </div>
+
+        <div class="register-title">
+            Tạo một tài khoản miễn phí ngay
+        </div>
+
+        @if (ViewBag.ErrorMessage != null)
+        {
+            <div class="alert-danger">
+                @ViewBag.ErrorMessage
+            </div>
+        }
+
+        @if (!ViewData.ModelState.IsValid && ViewData.ModelState[string.Empty]?.Errors.Count > 0)
+        {
+            <div class="alert-danger">
+                @foreach (var error in ViewData.ModelState[string.Empty].Errors)
+                {
+                    <div>@error.ErrorMessage</div>
+                }
+            </div>
+        }
+
+        @using (Html.BeginForm("Register", "Account", FormMethod.Post, new { id = "registerForm" }))
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="register-form-group">
+                <div class="phone-group">
+                    @Html.DropDownListFor(m => m.CountryCode, new SelectList(new[] {
+                new { Value = "+84", Text = "+84" },
+                new { Value = "+65", Text = "+65" },
+                new { Value = "+66", Text = "+66" },
+                new { Value = "+1", Text = "+1" },
+                new { Value = "+44", Text = "+44" }
+                }, "Value", "Text"), new { @class = "country-code-select" })
+
+                    @Html.TextBoxFor(m => m.PhoneNumber, new
+                        {
+                            @class = "phone-number-input",
+                            @placeholder = "Số điện thoại",
+                            @type = "tel"
+                        })
+                </div>
+                @Html.ValidationMessageFor(m => m.PhoneNumber, "", new { @class = "field-validation-error" })
+            </div>
+
+            <div class="register-form-group">
+                @Html.TextBoxFor(m => m.FullName, new
+                    {
+                        @class = "register-input",
+                        @placeholder = "Họ và tên"
+                    })
+                @Html.ValidationMessageFor(m => m.FullName, "", new { @class = "field-validation-error" })
+            </div>
+
+            <div class="register-form-group">
+                <label style="display: block; margin-bottom: 5px; color: #333; font-weight: 500;">
+                    Email <span style="color: #e74c3c;">*</span>
+                </label>
+                @Html.TextBoxFor(m => m.Email, new
+                    {
+                        @class = "register-input",
+                        @placeholder = "Email (ví dụ: example@email.com)",
+                        @type = "email",
+                        @required = "required"
+                    })
+                @Html.ValidationMessageFor(m => m.Email, "", new { @class = "field-validation-error" })
+            </div>
+
+            <div class="register-form-group">
+                <div class="password-field">
+                    @Html.PasswordFor(m => m.Password, new
+                        {
+                            @class = "password-input",
+                            @placeholder = "Mật khẩu (tối thiểu 6 ký tự)",
+                            @id = "passwordField"
+                        })
+                    <button type="button" class="password-toggle-btn" onclick="togglePassword('passwordField')">👁</button>
+                </div>
+                @Html.ValidationMessageFor(m => m.Password, "", new { @class = "field-validation-error" })
+            </div>
+
+            <!-- Sửa: Thêm trường ConfirmPassword -->
+            <div class="register-form-group">
+                <div class="password-field">
+                    @Html.PasswordFor(m => m.ConfirmPassword, new
+                        {
+                            @class = "password-input",
+                            @placeholder = "Xác nhận mật khẩu",
+                            @id = "confirmPasswordField"
+                        })
+                    <button type="button" class="password-toggle-btn" onclick="togglePassword('confirmPasswordField')">👁</button>
+                </div>
+                @Html.ValidationMessageFor(m => m.ConfirmPassword, "", new { @class = "field-validation-error" })
+            </div>
+
+            <div class="checkbox-group">
+                <div class="custom-checkbox" id="termsCheckbox" onclick="toggleCheckbox()"></div>
+                @Html.HiddenFor(m => m.AgreeToTerms, new { id = "agreeToTermsInput" })
+                <label class="checkbox-label" onclick="toggleCheckbox()">
+                    Tôi muốn nhận các ưu đãi và khuyến mãi từ VCN.
+                    Tôi đã đọc và đồng ý với
+                    <a href="@Url.Action("Terms", "Home")" target="_blank">Điều khoản</a>
+                    và <a href="@Url.Action("Privacy", "Home")" target="_blank">Chính sách Quyền Riêng Tư</a>.
+                </label>
+            </div>
+            @Html.ValidationMessageFor(m => m.AgreeToTerms, "", new { @class = "field-validation-error" })
+
+            <div class="terms-info">
+                Bằng cách nhấp vào Đăng ký bên dưới, bạn đã đọc toàn bộ văn bản và
+                đồng ý với <a href="@Url.Action("Terms", "Home")" target="_blank">Điều khoản</a>
+                và <a href="@Url.Action("Privacy", "Home")" target="_blank">Chính sách quyền riêng tư</a>.
+            </div>
+
+            <button type="submit" class="register-submit-btn" id="registerBtn">
+                Đăng ký miễn phí
+            </button>
+        }
+
+        <div class="or-divider">
+            <span>Hoặc</span>
+        </div>
+
+        <a href="@Url.Action("FacebookRegister", "Account")" class="social-register-btn">
+            <span class="social-icon facebook-icon">f</span>
+            Tiếp tục với tài khoản Facebook
+        </a>
+
+        <a href="@Url.Action("GoogleRegister", "Account")" class="social-register-btn">
+            <span class="social-icon google-icon">G</span>
+            Tiếp tục với tài khoản Google
+        </a>
+
+        <div class="login-section">
+            Bạn đã có tài khoản?
+            @Html.ActionLink("Đăng nhập", "Login", "Account")
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/additional-methods.min.js"></script>
+    <script>
+        // Initialize jQuery Validation
+        $(document).ready(function () {
+            $("#registerForm").validate({
+                rules: {
+                    PhoneNumber: {
+                        required: true,
+                        digits: true,
+                        minlength: 10,
+                        maxlength: 10
+                    },
+                    FullName: {
+                        required: true,
+                        minlength: 2,
+                        maxlength: 100,
+                        pattern: /^[\p{L}\s'-]+$/u
+                    },
+                    Email: {
+                        required: true,
+                        email: true
+                    },
+                    Password: {
+                        required: true,
+                        minlength: 6
+                    },
+                    ConfirmPassword: { // Sửa: Thêm rule cho ConfirmPassword
+                        required: true,
+                        equalTo: "#passwordField"
+                    },
+                    AgreeToTerms: {
+                        equalTo: "true"
+                    }
+                },
+                messages: {
+                    PhoneNumber: {
+                        required: "Vui lòng nhập số điện thoại",
+                        digits: "Số điện thoại chỉ được chứa số",
+                        minlength: "Số điện thoại phải có 10 chữ số",
+                        maxlength: "Số điện thoại phải có 10 chữ số"
+                    },
+                    FullName: {
+                        required: "Vui lòng nhập họ và tên",
+                        minlength: "Họ và tên phải có ít nhất 2 ký tự",
+                        maxlength: "Họ và tên không được vượt quá 100 ký tự",
+                        pattern: "Họ và tên không được chứa ký tự đặc biệt. Chỉ cho phép chữ cái, khoảng trắng, dấu nháy đơn và dấu gạch ngang"
+                    },
+                    Email: {
+                        required: "Email là bắt buộc",
+                        email: "Email không hợp lệ! Vui lòng nhập đúng định dạng email (ví dụ: example@email.com)"
+                    },
+                    Password: {
+                        required: "Vui lòng nhập mật khẩu",
+                        minlength: "Mật khẩu phải có ít nhất 6 ký tự"
+                    },
+                    ConfirmPassword: { // Sửa: Thêm message cho ConfirmPassword
+                        required: "Vui lòng xác nhận mật khẩu",
+                        equalTo: "Mật khẩu và xác nhận mật khẩu không khớp"
+                    },
+                    AgreeToTerms: {
+                        equalTo: "Vui lòng đồng ý với điều khoản và chính sách"
+                    }
+                },
+                errorPlacement: function (error, element) {
+                    // Xóa các lỗi cũ trước khi thêm lỗi mới để tránh trùng lặp
+                    var errorContainer = element.closest(".register-form-group").find(".field-validation-error");
+                    errorContainer.empty();
+                    error.appendTo(errorContainer);
+                },
+                // Chỉ hiển thị 1 lỗi đầu tiên cho mỗi field
+                showErrors: function(errorMap, errorList) {
+                    // Xóa tất cả lỗi cũ
+                    $(".field-validation-error").empty();
+                    
+                    // Chỉ hiển thị lỗi đầu tiên cho mỗi field
+                    var shownErrors = {};
+                    $.each(errorList, function() {
+                        if (!shownErrors[this.element.name]) {
+                            var errorContainer = $(this.element).closest(".register-form-group").find(".field-validation-error");
+                            errorContainer.html(this.message);
+                            shownErrors[this.element.name] = true;
+                        }
+                    });
+                    
+                    // Cập nhật counter
+                    this.errorList = errorList.filter(function(error) {
+                        return shownErrors[error.element.name];
+                    });
+                },
+                submitHandler: function(form) {
+                    // Kiểm tra đồng ý điều khoản
+                    const agreeToTerms = document.getElementById('agreeToTermsInput').value;
+                    if (agreeToTerms !== 'true') {
+                        alert('Vui lòng đồng ý với điều khoản và chính sách');
+                        const registerBtn = document.getElementById('registerBtn');
+                        registerBtn.textContent = 'Đăng ký miễn phí';
+                        registerBtn.disabled = false;
+                        return false;
+                    }
+                    
+                    // Nếu form hợp lệ và đã đồng ý điều khoản, cho phép submit
+                    const registerBtn = document.getElementById('registerBtn');
+                    registerBtn.textContent = 'Đang đăng ký...';
+                    registerBtn.disabled = true;
+                    
+                    // Submit form
+                    form.submit();
+                }
+            });
+        });
+
+        // Sửa: Cập nhật hàm togglePassword để hỗ trợ nhiều field
+        function togglePassword(fieldId) {
+            const passwordInput = document.getElementById(fieldId);
+            const toggleBtn = passwordInput.nextElementSibling; // Giả sử button là sibling ngay sau input
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleBtn.textContent = '🙈';
+            } else {
+                passwordInput.type = 'password';
+                toggleBtn.textContent = '👁';
+            }
+        }
+
+        function toggleCheckbox() {
+            const checkbox = document.getElementById('termsCheckbox');
+            const hiddenField = document.getElementById('agreeToTermsInput');
+            checkbox.classList.toggle('checked');
+            hiddenField.value = checkbox.classList.contains('checked') ? 'true' : 'false';
+        }
+
+        // Phone number validation - only allow numbers
+        document.querySelector('input[name="PhoneNumber"]').addEventListener('input', function (e) {
+            let value = e.target.value.replace(/\D/g, '');
+            if (value.length > 10) {
+                value = value.substring(0, 10);
+            }
+            e.target.value = value;
+        });
+
+        // Reset button state on page load or error
+        window.addEventListener('load', function () {
+            const registerBtn = document.getElementById('registerBtn');
+            const checkbox = document.getElementById('termsCheckbox');
+            const hiddenField = document.getElementById('agreeToTermsInput');
+            registerBtn.textContent = 'Đăng ký miễn phí';
+            registerBtn.disabled = false;
+            hiddenField.value = checkbox.classList.contains('checked') ? 'true' : 'false';
+        });
+    </script>
+}

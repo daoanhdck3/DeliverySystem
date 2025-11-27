@@ -1,0 +1,144 @@
+﻿@using PresentationLayer.Areas.Admin.Models
+@model DashboardVM
+@{
+    ViewBag.Title = "Dashboard";
+}
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+    <h1 id="page-top" class="h3 mb-0 text-gray-800">Dashboard</h1>
+</div>
+<!-- Content Row -->
+<div class="row">
+
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            Cửa hàng chờ xác minh
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.PendingKyc</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-calendar fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            Cửa hàng hoạt động
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.ActiveStores</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-dollar-sign fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Earnings (Monthly) Card Example -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            Đơn hàng hôm nay
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.OrdersToday</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fa fa-archive fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Requests Card Example -->
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            Đánh giá thấp ★ (≤2)
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">@Model.LowRatingCount</div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fa fa-star fa-2x text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    @await Component.InvokeAsync("StoresAvailable")
+</div>
+
+
+<div class="row">
+
+    @await Component.InvokeAsync("RevenueByMonth")
+    @await Component.InvokeAsync("StoreRank")
+
+</div>
+
+
+<section>
+    <div>
+        <div>
+            <h3>Cửa hàng đang chờ xác minh</h3>
+        </div>
+        <div>
+            @await Component.InvokeAsync("RecentKyc")
+        </div>
+    </div>
+</section>
+
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            $('#storeAvailableDataTable').DataTable({
+                pageLength: 10,
+                order: [[0, 'asc']],
+                language: {
+                    lengthMenu: "Hiển thị _MENU_ mục",
+                   
+                    info: "Hiển thị _START_ đến _END_ trong tổng _TOTAL_ mục",
+                    infoEmpty: "Hiển thị 0 đến 0 trong tổng 0 mục",
+                    infoFiltered: "(lọc từ _MAX_ mục)",
+                    emptyTable: "Không có dữ liệu",
+                    search: "🔍",
+                    paginate: {
+                        first: '<i class="fas fa-angle-double-left"></i>',   // Đầu
+                        previous: '<i class="fas fa-angle-left"></i>',       // Trước
+                        next: '<i class="fas fa-angle-right"></i>',          // Sau
+                        last: '<i class="fas fa-angle-double-right"></i>'    // Cuối
+                    },
+                    zeroRecords: "Không tìm thấy kết quả phù hợp"
+                },
+                responsive: true,
+                columnDefs: [
+                    { orderable: false, targets: [2] } // Disable sorting on verification column
+                ]
+            });
+        });
+    </script>
+}

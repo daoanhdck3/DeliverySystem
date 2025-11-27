@@ -1,0 +1,1523 @@
+﻿@using System.Security.Claims
+@model PresentationLayer.Areas.Stores.Controllers.OrdersController.StoreOrderDetailViewModel
+@{
+    ViewBag.Title = "Chi tiết đơn hàng";
+
+    var itemCount = Model.OrderItems.Count;
+    var checkInCount = Model.OrderItems.Count(oi => oi.IncidentReports.Any(x => x.Status == ReportStatus.CheckIn));
+    var checkInAlready = itemCount == checkInCount;
+    
+    
+    var checkOutCount = Model.OrderItems.Count(oi => oi.IncidentReports.Any(x => x.Status == ReportStatus.CheckOut));
+    var checkOutAlready = itemCount == checkOutCount;
+
+    var isApproved = Model.Order.Status == StatusValue.Approved;
+    var isCompleted = Model.Order.Status == StatusValue.Completed;
+}
+
+<style>
+    :root {
+        --success: #1cc88a;
+        --warning: #f6c23e;
+        --danger: #e74a3b;
+        --info: #36b9cc;
+        --primary: #4e73df;
+        --accent: #e5501b;
+        --text: #5a5c69;
+        --muted: #858796;
+        --border: #e3e6f0;
+        --white: #ffffff;
+        --shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+        --radius: 0.45rem;
+    }
+
+    .detail-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 1.5rem;
+    }
+
+    /* Page Header */
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .page-header h1 {
+        font-size: 1.75rem;
+        font-weight: 500;
+        color: var(--text);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    .page-header h1 i {
+        color: var(--accent);
+        font-size: 1.4rem;
+    }
+
+    .order-id-display {
+        font-family: "Courier New", monospace;
+        color: var(--accent);
+        font-weight: 700;
+        padding: 0.15rem 0.7rem;
+        border-radius: 999px;
+        border: 1px dashed rgba(229, 80, 27, 0.45);
+        background: rgba(229, 80, 27, 0.05);
+    }
+
+    .page-header > div {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    /* Back Button */
+    .btn-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        color: var(--text);
+        text-decoration: none;
+        font-size: 0.875rem;
+        transition: all 0.15s ease-in-out;
+    }
+
+    .btn-back i {
+        font-size: 0.8rem;
+    }
+
+    .btn-back:hover {
+        background: var(#f8f9fc);
+        border-color: var(--accent);
+        color: var(--accent);
+        transform: translateY(-1px);
+    }
+
+    /* Edit button accent */
+    #btnEditOrder.btn.btn-primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        border-radius: 999px;
+        font-size: 0.875rem;
+        padding-inline: 1.1rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+
+    #btnEditOrder.btn.btn-primary:hover {
+        filter: brightness(1.05);
+        transform: translateY(-1px);
+    }
+
+    /* Card Styles */
+    .card {
+        background: var(--white);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        margin-bottom: 1.25rem;
+        overflow: hidden;
+    }
+
+    .card-body {
+        padding: 1.5rem;
+    }
+
+    /* Info Grid */
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 2rem;
+    }
+
+    .info-section {
+        background: var(#f8f9fc);
+        padding: 1.25rem;
+        border-radius: var(--radius);
+        border: 1px solid var(--border);
+    }
+
+    .info-section h5 {
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 1rem;
+        padding-bottom: 0.6rem;
+        border-bottom: 2px solid var(--accent);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .info-section h5 i {
+        color: var(--accent);
+    }
+
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.6rem 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .info-item:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--muted);
+    }
+
+    .info-value {
+        font-size: 0.875rem;
+        font-weight: 600;
+        color: var(--text);
+        text-align: right;
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+    }
+
+    .info-value i {
+        color: var(--muted);
+        font-size: 0.8rem;
+    }
+
+    /* Status Badge */
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.3rem 0.9rem;
+        border-radius: 999px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+    }
+
+    .status-badge.pending {
+        background: rgba(246, 194, 62, 0.16);
+        color: #b58614;
+    }
+
+    .status-badge.approved {
+        background: rgba(28, 200, 138, 0.15);
+        color: #13855c;
+    }
+
+    .status-badge.completed {
+        background: rgba(78, 115, 223, 0.15);
+        color: #23418f;
+    }
+
+    .status-badge.rejected {
+        background: rgba(231, 74, 59, 0.16);
+        color: #a63224;
+    }
+
+    /* Section Divider */
+    hr {
+        border: 0;
+        border-top: 1px solid var(--border);
+        margin: 1.75rem 0 1.5rem;
+    }
+
+    /* Section Title */
+    .section-title {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .section-title i {
+        color: var(--accent);
+    }
+
+    /* Table Styles – Items */
+    .items-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--white);
+        border-radius: var(--radius);
+        overflow: hidden;
+        font-size: 0.875rem;
+    }
+
+    .items-table thead {
+        background: var(#f8f9fc);
+    }
+
+    .items-table th {
+        padding: 0.75rem 0.9rem;
+        text-align: left;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--muted);
+        border-bottom: 2px solid var(--border);
+        white-space: nowrap;
+    }
+
+    .items-table td {
+        padding: 0.75rem 0.9rem;
+        border-bottom: 1px solid var(--border);
+        color: var(--text);
+        vertical-align: middle;
+    }
+
+    .items-table tbody tr:hover {
+        background: var(#f8f9fc);
+    }
+
+    .items-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .item-name {
+        font-weight: 600;
+    }
+
+    .item-quantity {
+        text-align: center;
+        font-weight: 700;
+        color: var(--accent);
+    }
+
+    .item-dimensions {
+        font-family: "Courier New", monospace;
+        color: var(--muted);
+        font-size: 0.8rem;
+    }
+
+    .item-subtotal {
+        font-weight: 700;
+        color: var(--success);
+        text-align: right;
+    }
+
+    /* Address Cards */
+    .address-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 1.25rem;
+    }
+
+    .address-card {
+        background: var(#f8f9fc);
+        padding: 1.25rem;
+        border-radius: var(--radius);
+        border-left: 4px solid var(--accent);
+        border-top: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .address-card.pickup {
+        border-left-color: var(--info);
+    }
+
+    .address-card.dropoff {
+        border-left-color: var(--success);
+    }
+
+    .address-title {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 0.6rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .address-title i {
+        font-size: 1rem;
+    }
+
+    .address-content {
+        color: var(--text);
+        font-size: 0.875rem;
+        line-height: 1.6;
+    }
+
+    /* Total Summary */
+    .total-summary {
+        background: var(#f8f9fc);
+        padding: 1rem 1.25rem;
+        border-radius: var(--radius);
+        margin-top: 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border: 2px solid var(--accent);
+    }
+
+    .total-label {
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--text);
+    }
+
+    .total-value {
+        font-size: 1.7rem;
+        font-weight: 800;
+        color: var(--accent);
+    }
+
+    /* Warehouse Section */
+    .warehouse-card {
+        margin-top: 1.5rem;
+    }
+
+    .warehouse-header {
+        background: linear-gradient(135deg, var(--info) 0%, #2c9faf 100%);
+        color: var(--white);
+        padding: 0.75rem 1.25rem;
+        font-size: 1rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .warehouse-header i {
+        font-size: 1.1rem;
+    }
+
+    .warehouse-table {
+        width: 100%;
+        border-collapse: collapse;
+        background: var(--white);
+        font-size: 0.85rem;
+    }
+
+    .warehouse-table thead {
+        background: var(#f8f9fc);
+    }
+
+    .warehouse-table th {
+        padding: 0.75rem 0.9rem;
+        text-align: left;
+        font-size: 0.7rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: var(--muted);
+        border-bottom: 2px solid var(--border);
+        white-space: nowrap;
+    }
+
+    .warehouse-table td {
+        padding: 0.75rem 0.9rem;
+        border-bottom: 1px solid var(--border);
+        color: var(--text);
+        vertical-align: middle;
+    }
+
+    .warehouse-table tbody tr:hover {
+        background: var(#f8f9fc);
+    }
+
+    .warehouse-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .warehouse-name {
+        font-weight: 600;
+    }
+
+    .slot-code {
+        font-family: "Courier New", monospace;
+        font-weight: 700;
+        color: var(--info);
+        background: rgba(54, 185, 204, 0.1);
+        padding: 0.2rem 0.5rem;
+        border-radius: 0.25rem;
+    }
+
+    .slot-dimensions {
+        font-family: "Courier New", monospace;
+        color: var(--muted);
+        font-size: 0.8rem;
+    }
+
+    .slot-volume {
+        font-weight: 600;
+        color: var(--info);
+    }
+
+    .date-cell {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        color: var(--text);
+        font-size: 0.85rem;
+    }
+
+    .date-cell i {
+        color: var(--muted);
+        font-size: 0.8rem;
+    }
+
+    .date-cell.released {
+        color: var(--success);
+    }
+
+    .date-cell.released i {
+        color: var(--success);
+    }
+
+    /* Alert Box */
+    .alert-box {
+        background: rgba(54, 185, 204, 0.08);
+        border: 1px solid rgba(54, 185, 204, 0.5);
+        border-left: 4px solid var(--info);
+        padding: 0.9rem 1.1rem;
+        border-radius: var(--radius);
+        margin-top: 1.5rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .alert-box i {
+        color: var(--info);
+        font-size: 1.2rem;
+    }
+
+    .alert-box p {
+        margin: 0;
+        color: var(--text);
+        font-size: 0.875rem;
+    }
+
+    /* Check In / Check Out buttons row */
+    .card .mb-2.d-flex button {
+        border-radius: 999px;
+        padding-inline: 1rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+    }
+
+    @@media (max-width: 768px) {
+        .detail-container {
+            padding: 1rem;
+        }
+
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .page-header > div {
+            width: 100%;
+            justify-content: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .info-grid,
+        .address-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .items-table,
+        .warehouse-table {
+            font-size: 0.78rem;
+        }
+
+        .items-table th,
+        .items-table td,
+        .warehouse-table th,
+        .warehouse-table td {
+            padding: 0.6rem 0.45rem;
+        }
+
+        .total-summary {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.4rem;
+        }
+
+        .total-value {
+            font-size: 1.4rem;
+        }
+    }
+</style>
+
+<div class="detail-container">
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>
+            <i class="fas fa-box"></i>
+            Chi tiết đơn hàng
+            <span class="order-id-display">#@Model.Order.Id.ToString().Substring(0, 8)</span>
+        </h1>
+        <div>
+            <a asp-action="Index" class="btn-back">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+            <a id="btnEditOrder" data-id="@Model.Order.Id" class="btn btn-primary">
+                <i class="fas fa-edit"></i> Chỉnh sửa
+            </a>
+           
+        </div>
+    </div>
+
+    <!-- Order Info Card -->
+    <div class="card">
+        <div class="card-body">
+            <div class="mb-2 d-flex justify-content-end">
+                
+                @if (isApproved && !checkInAlready)
+                {
+                    <!-- Nút Kiểm tra vào -->
+                    <button class="btn btn-sm btn-danger mr-2"
+                            data-bs-toggle="modal"
+                            data-bs-target="#checkinModal"
+                            style="background-color:#e5501b; border-color:#e5501b;">
+                        <i class="fas fa-sign-in-alt me-1"></i> Check In
+                    </button>
+                }
+                
+                @if (isApproved && !checkOutAlready)
+                {
+                    <!-- Nút Kiểm tra ra -->
+                    <button class="btn btn-sm btn-success"
+                            data-bs-toggle="modal"
+                            data-bs-target="#checkoutModal">
+                        <i class="fas fa-sign-out-alt me-1"></i> Check Out
+                    </button>
+                }
+                
+            </div>
+            <!-- Info Grid -->
+            <div class="info-grid">
+                <!-- Order Information -->
+
+                <div class="info-section">
+                    <h5><i class="fas fa-info-circle"></i> Thông tin đơn hàng</h5>
+                    <div class="info-item">
+                        <span class="info-label">Trạng thái</span>
+                        <span class="info-value">
+                            @{
+                                var statusClass = Model.Order.Status switch
+                                {
+                                    StatusValue.Pending => "pending",
+                                    StatusValue.Approved => "approved",
+                                    StatusValue.Completed => "completed",
+                                    StatusValue.Canceled => "rejected",
+                                    _ => ""
+                                };
+                            }
+                            <span class="status-badge @statusClass">@Model.Order.Status.ToDisplayStringForOrder()</span>
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Ngày gửi hàng</span>
+                        <span class="info-value">
+                            <i class="far fa-calendar"></i>
+                            @(Model.Order.PickupDate?.ToString("dd/MM/yyyy") ?? "—")
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Ngày giao hàng</span>
+                        <span class="info-value">
+                            <i class="far fa-calendar-check"></i>
+                            @(Model.Order.DeliveryDate?.ToString("dd/MM/yyyy") ?? "—")
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Ghi chú & Dịch vụ</span>
+                        <span class="info-value" style="white-space: pre-wrap;">@(Model.Order.Note ?? "—")</span>
+                    </div>
+                </div>
+
+                <!-- Customer Information -->
+                <div class="info-section">
+                    <h5><i class="fas fa-user"></i> Thông tin khách hàng</h5>
+                    <div class="info-item">
+                        <span class="info-label">Họ và tên</span>
+                        <span class="info-value">@(Model.Customer?.FullName ?? "—")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Email</span>
+                        <span class="info-value">@(Model.Customer?.Email ?? "—")</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Số điện thoại</span>
+                        <span class="info-value">
+                            <i class="fas fa-phone"></i>
+                            @(Model.Customer?.PhoneNumber ?? "—")
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <hr/>
+
+            <!-- Items Section -->
+            <h5 class="section-title"><i class="fas fa-boxes"></i> Danh sách sản phẩm</h5>
+            <div style="overflow-x: auto;">
+                <table class="items-table">
+                    <thead>
+                    <tr>
+                        <th>Tên hàng</th>
+                        <th style="text-align: center;">Số lượng</th>                  
+                        <th style="text-align: right;">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @if (Model.OrderItems != null && Model.OrderItems.Any())
+                    {
+                        foreach (var item in Model.OrderItems)
+                        {
+                            <tr>
+                                <td class="item-name">@item.ItemName</td>
+                                <td class="item-quantity">@item.Quantity</td>            
+                                <td>
+                                    @{
+                                        var hasPending = item.IncidentReports.Any(r => r.Status == ReportStatus.Pending);
+                                    }
+                                    @* Nếu KHÔNG có báo cáo pending -> Hiện nút "Tạo báo cáo" *@
+                                    @if (isApproved && !checkOutAlready && !hasPending) 
+                                    {
+                                        <button class="btn btn-sm btn-danger"
+                                                data-bs-toggle="modal"
+                                                data-order-id="@Model.Order.Id"
+                                                data-item-id="@item.Id"
+                                                data-bs-target="#createReportModal">
+                                            Tạo báo cáo
+                                        </button>
+                                    }
+                                    @if (isCompleted || isApproved)
+                                    {
+                                        @* Nếu CÓ ít nhất 1 báo cáo pending -> Hiện nút "Xem" + "Xử lý" *@
+                                        <button class="btn btn-sm btn-primary"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#incidentModal_@item.Id">
+                                            Xem báo cáo
+                                        </button>
+                                    }
+                                    
+                                    @* @if (isApproved && hasPending) *@
+                                    @* { *@
+                                    @*      *@
+                                    @* *@
+                                    @*     <button class="btn btn-sm btn-warning" *@
+                                    @*             data-bs-toggle="modal" *@
+                                    @*             data-bs-target="#handleIncidentModal_@item.Id"> *@
+                                    @*         Xử lý *@
+                                    @*     </button> *@
+                                    @* } *@
+
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(#858796); padding: 2rem;">
+                                Không có sản phẩm nào
+                            </td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Total Summary -->
+            <div class="total-summary">
+                <span class="total-label">Tổng cộng:</span>
+                <span class="total-value">@Model.Order.TotalAmount.ToString("N0") ₫</span>
+            </div>
+
+            <hr/>
+
+            <!-- Addresses Section -->
+            <h5 class="section-title"><i class="fas fa-map-marker-alt"></i> Địa chỉ giao nhận</h5>
+            <div class="address-grid">
+                <!-- Pickup Address -->
+                <div class="address-card pickup">
+                    <div class="address-title">
+                        <i class="fas fa-box-open" style="color: var(--info);"></i>
+                        Điểm lấy hàng
+                    </div>
+                    <div class="address-content">
+                        @if (Model.PickupAddress != null)
+                        {
+                            <p style="margin: 0;">
+                                @Model.PickupAddress.AddressLine
+                                @if (!string.IsNullOrEmpty(Model.PickupAddress.City))
+                                {
+                                    <br/>
+                                    <span style="color: var(#858796);">@Model.PickupAddress.City</span>
+                                }
+                            </p>
+                        }
+                        else
+                        {
+                            <p style="margin: 0; color: var(#858796); font-style: italic;">Chưa có thông tin</p>
+                        }
+                    </div>
+                </div>
+
+                <!-- Dropoff Address -->
+                <div class="address-card dropoff">
+                    <div class="address-title">
+                        <i class="fas fa-shipping-fast" style="color: var(--success);"></i>
+                        Điểm giao hàng
+                    </div>
+                    <div class="address-content">
+                        @if (Model.DropoffAddress != null)
+                        {
+                            <p style="margin: 0;">
+                                @Model.DropoffAddress.AddressLine
+                                @if (!string.IsNullOrEmpty(Model.DropoffAddress.City))
+                                {
+                                    <br/>
+                                    <span style="color: var(#858796);">@Model.DropoffAddress.City</span>
+                                }
+                            </p>
+                        }
+                        else
+                        {
+                            <p style="margin: 0; color: var(#858796); font-style: italic;">Chưa có thông tin</p>
+                        }
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Warehouse Slots Section -->
+    @if (Model.Order.OrderWarehouseSlots != null && Model.Order.OrderWarehouseSlots.Any())
+    {
+        <div class="card warehouse-card">
+            <div class="warehouse-header">
+                <i class="fas fa-warehouse"></i> Thông tin lưu kho
+            </div>
+            <div class="card-body">
+                <div style="overflow-x: auto;">
+                    <table class="warehouse-table">
+                        <thead>
+                        <tr>
+                            <th>Kho</th>
+                            <th>Mã ô</th>
+                            <th>Kích thước (m)</th>
+                            <th>Thể tích (m³)</th>
+                            <th>Bắt đầu lưu</th>
+                            <th>Kết thúc</th>
+                            <th>Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        @foreach (var slotLink in Model.Order.OrderWarehouseSlots)
+                        {
+                            var slot = slotLink.WarehouseSlot;
+                            <tr>
+                                <td class="warehouse-name">@slot.Warehouse.Name</td>
+                                <td>
+                                    <span class="slot-code">@slot.Code</span>
+                                </td>
+                                <td class="slot-dimensions">
+                                    @($"{slot.LengthM} × {slot.WidthM} × {slot.HeightM}")
+                                </td>
+                                <td class="slot-volume">@slot.VolumeM3 m³</td>
+                                <td>
+                                    <span class="date-cell">
+                                        <i class="far fa-calendar"></i>
+                                        @slotLink.AssignedAt.ToString("dd/MM/yyyy HH:mm")
+                                    </span>
+                                </td>
+                                <td>
+                                    @if (slotLink.ReleasedAt.HasValue)
+                                    {
+                                        <span class="date-cell released">
+                                            <i class="far fa-calendar-check"></i>
+                                            @slotLink.ReleasedAt?.ToString("dd/MM/yyyy HH:mm")
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span style="color: var(#858796); font-style: italic;">Đang lưu</span>
+                                    }
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-primary edit-slot-btn"
+                                            data-slotid="@slotLink.Id"
+                                            data-assigned="@slotLink.AssignedAt.ToString("yyyy-MM-ddTHH:mm")"
+                                            data-released="@(slotLink.ReleasedAt?.ToString("yyyy-MM-ddTHH:mm"))">
+                                        <i class="fas fa-edit"></i> Sửa
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert-box">
+            <i class="fas fa-info-circle"></i>
+            <p>Đơn hàng này chưa được gán ô kho.</p>
+        </div>
+    }
+</div>
+<!-- Modal chỉnh sửa đơn hàng -->
+<div class="modal fade" id="editOrderModal" tabindex="-1" aria-labelledby="editOrderLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="editOrderLabel">Chỉnh sửa đơn hàng</h5>
+                @* <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button> *@
+            </div>
+
+            <div class="modal-body">
+                <form id="editOrderForm">
+                    <input type="hidden" name="OrderId" value="@Model.Order.Id"/>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Ngày gửi hàng</label>
+                            <input type="date" class="form-control" name="PickupDate"
+                                   value="@Model.Order.PickupDate?.ToString("yyyy-MM-dd")">
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Ngày giao hàng</label>
+                            <input type="date" class="form-control" name="DeliveryDate"
+                                   value="@Model.Order.DeliveryDate?.ToString("yyyy-MM-dd")">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Trạng thái</label>
+                        <select class="form-select" name="Status">
+                            <option value="@StatusValue.Draft" selected="@(Model.Order.Status == StatusValue.Draft)">Tạm
+                                Lưu
+                            </option>
+                            <option value="@StatusValue.Pending"
+                                    selected="@(Model.Order.Status == StatusValue.Pending)">Chờ xử lý
+                            </option>
+                            <option value="@StatusValue.Approved"
+                                    selected="@(@Model.Order.Status == StatusValue.Approved)">Đã duyệt
+                            </option>
+                            <option value="@StatusValue.Completed"
+                                    selected="@(@Model.Order.Status == StatusValue.Completed)">Hoàn thành
+                            </option>
+                            <option value="@StatusValue.Canceled"
+                                    selected="@(@Model.Order.Status == StatusValue.Canceled)">Hủy
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Ghi chú</label>
+                        <textarea class="form-control" name="Note">@Model.Order.Note</textarea>
+                    </div>
+                </form>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                <button type="button" class="btn btn-success" id="btnSaveOrder">Lưu thay đổi</button>
+            </div>
+        </div>
+    </div>
+</div>
+<!--Modal điều chỉnh ngày lưu kho của đơn hàng-->
+<div class="modal fade" id="editSlotModal" tabindex="-1" role="dialog" aria-labelledby="editSlotModalLabel"
+     aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form id="editSlotForm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editSlotModalLabel">Chỉnh sửa ngày lưu kho</h5>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="slotId" id="slotId"/>
+                    <div class="form-group">
+                        <label for="assignedAt">Ngày bắt đầu lưu</label>
+                        <input type="datetime-local" class="form-control" id="assignedAt" name="assignedAt" required/>
+                    </div>
+                    <div class="form-group">
+                        <label for="releasedAt">Ngày kết thúc</label>
+                        <input type="datetime-local" class="form-control" id="releasedAt" name="releasedAt"/>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+@foreach (var item in Model.Order.OrderItems)
+{
+    if (item.IncidentReports.OrderByDescending(x => x.CreatedAt).ToList().Count > 0)
+    {
+        
+        
+        <div class="modal fade" id="incidentModal_@item.Id" tabindex="-1">
+            <div class="modal-dialog modal-xl">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">
+                            Báo cáo - @item.ItemName
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body">
+                        @foreach (var report in item.IncidentReports)
+                        {
+                            <div class="border rounded p-3 mb-4">
+
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span class="fw-bold">Mã báo cáo: <code>@report.Id.ToString().Substring(0, 8)</code></span>
+                                    <span
+                                        class="badge bg-@(report.Status == ReportStatus.Pending ? "warning" : "success")">
+                                        @report.Status
+                                    </span>
+                                </div>
+
+                                @if (report.Status != ReportStatus.CheckIn && report.Status != ReportStatus.CheckOut)
+                                {
+                                    <p class="mb-1"><strong>Loại báo cáo</strong> @report.Type.ToStringForType()</p>
+                                }
+                                <p class="mb-1"><strong>Mô tả:</strong> @report.Description</p>
+
+                                @if (!string.IsNullOrEmpty(report.ImageUrl))
+                                {
+                                    <div class="mb-2">
+                                        <strong>Ảnh minh chứng:</strong><br/>
+                                        <img src="@report.ImageUrl" class="img-thumbnail mt-2"
+                                             style="max-width: 200px"/>
+                                    </div>
+                                }
+
+                                <p class="mb-1">
+                                    <strong>
+                                        Ngày báo
+                                        cáo:
+                                    </strong> @report.ReportedAt.ToString("dd/MM/yyyy HH:mm")
+                                </p>
+
+                                @if (report.IsReturned || report.IsCompensated)
+                                {
+                                    <div class="mt-2">
+                                        <span class="badge bg-info">Đã xử lý</span>
+                                        @if (report.IsReturned)
+                                        {
+                                            <span class="badgey">Đã hoàn/ký gửi hàng</span>
+                                        }
+                                        @if (report.IsCompensated)
+                                        {
+                                            <span
+                                                class="badge bg-success">Đã bồi thường @report.CompensationAmount?.ToString("N0") VNĐ</span>
+                                        }
+                                    </div>
+                                }
+
+                                <!-- Hiển thị lịch sử xử lý -->
+                                @if (report.Actions.Any())
+                                {
+                                    <div class="mt-3">
+                                        <h6>Lịch sử xử lý</h6>
+                                        <table class="table table-sm table-bordered">
+                                            <thead>
+                                            <tr>
+                                                <th>Thao tác</th>
+                                                <th>Ghi chú</th>
+                                                <th>Ngày thực hiện</th>
+                                                <th>Nhân viên</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody>
+                                            @foreach (var action in report.Actions.OrderByDescending(x => x.ActionDate))
+                                            {
+                                                <tr>
+                                                    <td>
+                                                        @(
+                                                        action.ActionType switch
+                                                        {
+                                                            ItemReportActionType.ConfirmDamage => "Xác nhận hư hỏng",
+                                                            ItemReportActionType.ReturnItem => "Hoàn trả hàng",
+                                                            ItemReportActionType.Compensate => "Đền bù",
+                                                            ItemReportActionType.Close => "Đóng khiếu nại",
+                                                            _ => action.ActionType.ToString()
+                                                        }
+                                                        )
+                                                    </td>
+                                                    <td>@action.Note</td>
+                                                    <td>@action.ActionDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                                    <td>@(action.Staff?.Role ?? "N/A")</td>
+                                                </tr>
+                                            }
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                }
+                                else
+                                {
+                                    if (report.Status != ReportStatus.CheckIn && report.Status != ReportStatus.CheckOut)
+                                    {
+                                        <p class="text-muted fst-italic mt-2">Chưa có hành động xử lý nào.</p>
+                                    }
+                                }
+                            </div>
+                        }
+                    </div>
+
+
+                </div>
+            </div>
+        </div>
+    }
+}
+<!-- Modal để tạo report -->
+<div class="modal fade" id="createReportModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Tạo báo cáo</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <form id="createReportForm" method="post" enctype="multipart/form-data" class="card p-4 shadow-sm">
+                    <!-- hidden inputs để JS gán giá trị -->
+                    <input type="hidden" name="OrderId" id="OrderIdInput"/>
+                    <input type="hidden" name="OrderItemId" id="OrderItemIdInput"/>
+
+                    <div class="mb-3">
+                        <label class="form-label">Loại sự cố</label>
+                        <select name="ItemReportType" class="form-select">
+                            <option value="0">Đồ bị hư hỏng</option>
+                            <option value="1">Không như mô tả</option>
+                            <option value="2">Thiếu hoặc thất thoát đồ</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Mô tả chi tiết</label>
+                        <textarea name="Description" class="form-control" rows="3"
+                                  placeholder="Mô tả sự cố..."></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Ảnh minh chứng</label>
+                        <input type="file" name="imageFile" class="form-control"/>
+                    </div>
+
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" name="IsReturned" type="checkbox"/>
+                        <label class="form-check-label">Hoàn hàng</label>
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" name="IsCompensated" type="checkbox"/>
+                        <label class="form-check-label">Bồi thường</label>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Số tiền bồi thường (nếu có)</label>
+                        <input name="CompensationAmount" type="number" class="form-control"
+                               placeholder="Nhập số tiền..."/>
+                    </div>
+
+                    <div class="d-flex justify-content-end">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Tạo
+                        </button>
+                        <button type="button" class="btn btn-secondary ms-2" data-bs-dismiss="modal">Hủy</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="checkinModal" tabindex="-1" aria-labelledby="checkinLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="checkinLabel">Check In Đơn Hàng</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+
+            <form id="checkinForm" enctype="multipart/form-data">
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Tên sản phẩm</th>
+                                    <th>Số lượng</th>
+                                    <th>Ghi chú tình trạng</th>
+                                    <th>Ảnh</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (int i = 0; i < Model.OrderItems.Count; i++)
+                                {
+                                    var item = Model.OrderItems[i];
+                                    <tr>
+                                        <td>@(i + 1)</td>
+                                        <td>@item.ItemName</td>
+                                        <td>
+                                            <input type="number" class="form-control" name="OrderItems[@i].Quantity" min="1" value="@item.Quantity" />
+                                            <input type="hidden" name="OrderItems[@i].OrderItemId" value="@item.Id" />
+                                        </td>
+                                        <td>
+                                            <textarea class="form-control" name="OrderItems[@i].ConditionNote" placeholder="Nhập ghi chú..."></textarea>
+                                        </td>
+                                        <td>
+                                            <input type="file" class="form-control" name="OrderItems[@i].Image" accept="image/*" />
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-danger">Xác nhận Check In</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Check-out -->
+<div class="modal fade" id="checkoutModal" tabindex="-1" aria-labelledby="checkoutLabel" aria-hidden="true">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title" id="checkoutLabel">Check Out Đơn Hàng</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+
+            <form id="checkoutForm" enctype="multipart/form-data">
+                <input type="hidden" name="OrderId" value="@Model.Order.Id" />
+                <div class="modal-body">
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Tên sản phẩm</th>
+                                    <th>Số lượng thực tế xuất</th>
+                                    <th>Ghi chú tình trạng</th>
+                                    <th>Ảnh minh chứng</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @for (int i = 0; i < Model.OrderItems.Count; i++)
+                                {
+                                    var item = Model.OrderItems[i];
+                                    <tr>
+                                        <td>@(i + 1)</td>
+                                        <td>@item.ItemName</td>
+                                        <td>
+                                            <input type="number" class="form-control" name="OrderItems[@i].Quantity" min="1" value="@item.Quantity" />
+                                            <input type="hidden" name="OrderItems[@i].OrderItemId" value="@item.Id" />
+                                        </td>
+                                        <td>
+                                            <textarea class="form-control" name="OrderItems[@i].ConditionNote" placeholder="Nhập ghi chú..."></textarea>
+                                        </td>
+                                        <td>
+                                            <input type="file" class="form-control" name="OrderItems[@i].Image" accept="image/*" />
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="submit" class="btn btn-success">Xác nhận Check Out</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+@section Scripts
+{
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const form = document.getElementById("checkoutForm");
+            if (!form) return;
+
+            form.addEventListener("submit", async function (e) {
+                e.preventDefault();
+                
+                if (!confirm("Bạn có chắc muốn xác nhận Check Out cho đơn hàng này không?")) {
+                    return;
+                }
+
+                const formData = new FormData();
+                const orderId = "@Model.Order.Id";
+                formData.append("OrderId", orderId);
+
+                const rows = form.querySelectorAll("tbody tr");
+                rows.forEach((row, index) => {
+                    const orderItemId = row.querySelector(`input[name="OrderItems[${index}].OrderItemId"]`)?.value;
+                    const quantity = row.querySelector(`input[name="OrderItems[${index}].Quantity"]`)?.value;
+                    const note = row.querySelector(`textarea[name="OrderItems[${index}].ConditionNote"]`)?.value;
+                    const imageFile = row.querySelector(`input[name="OrderItems[${index}].Image"]`)?.files?.[0];
+
+                    formData.append(`Items[${index}].OrderItemId`, orderItemId);
+                    formData.append(`Items[${index}].Quantity`, quantity);
+                    formData.append(`Items[${index}].ConditionNote`, note || "");
+                    if (imageFile)
+                        formData.append(`Items[${index}].Image`, imageFile);
+                });
+
+                try {
+                    const response = await fetch("/Stores/Orders/CheckOutAll", {
+                        method: "POST",
+                        body: formData
+                    });
+
+                    const result = await response.json();
+                    if (result.success) {
+                        alert(result.message || "Xuất kho thành công!");
+                        bootstrap.Modal.getInstance(document.getElementById("checkoutModal")).hide();
+                        location.reload();
+                    } else {
+                        alert(result.message || "Có lỗi xảy ra!");
+                    }
+                } catch (err) {
+                    console.error("Lỗi:", err);
+                    alert("Không thể kết nối tới máy chủ.");
+                }
+            });
+        });
+
+
+        document.addEventListener("DOMContentLoaded", function () {
+            const form = document.getElementById("checkinForm");
+            if (!form) return;
+
+            form.addEventListener("submit", async function (e) {
+                e.preventDefault();
+                
+                if (!confirm("Bạn có chắc muốn xác nhận Check In cho đơn hàng này không?")) {
+                    return;
+                }
+
+                const formData = new FormData();
+                const orderId = "@Model.Order.Id"; // Lấy OrderId từ ViewModel
+                formData.append("OrderId", orderId);
+                
+                const rows = form.querySelectorAll("tbody tr");
+                rows.forEach((row, index) => {
+                    const orderItemId = row.querySelector(`input[name="OrderItems[${index}].OrderItemId"]`)?.value;
+                    const quantity = row.querySelector(`input[name="OrderItems[${index}].Quantity"]`)?.value;
+                    const note = row.querySelector(`textarea[name="OrderItems[${index}].ConditionNote"]`)?.value;
+                    const imageInput = row.querySelector(`input[name="OrderItems[${index}].Image"]`);
+                    const imageFile = imageInput?.files?.[0];
+
+                    formData.append(`Items[${index}].OrderItemId`, orderItemId);
+                    formData.append(`Items[${index}].Quantity`, quantity);
+                    formData.append(`Items[${index}].ConditionNote`, note || "");
+
+                    if (imageFile)
+                        formData.append(`Items[${index}].Image`, imageFile);
+                });
+
+                try {
+                    const response = await fetch("/Stores/Orders/CheckInAll", {
+                        method: "POST",
+                        body: formData
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        alert(result.message || "Nhập kho thành công!");
+                        bootstrap.Modal.getInstance(document.getElementById("checkinModal")).hide();
+                        location.reload();
+                    } else {
+                        alert(result.message || "Có lỗi xảy ra!");
+                    }
+                } catch (err) {
+                    console.error("Lỗi:", err);
+                    alert("Không thể kết nối tới máy chủ.");
+                }
+            });
+        });
+
+
+        
+
+        document.addEventListener('DOMContentLoaded', function () {
+            const compensateCheckbox = document.querySelector('input[name="IsCompensated"]');
+            const compensationInput = document.querySelector('input[name="CompensationAmount"]');
+
+            // Ban đầu khóa input
+            compensationInput.disabled = true;
+
+            // Lắng nghe sự kiện thay đổi checkbox
+            compensateCheckbox.addEventListener('change', function () {
+                compensationInput.disabled = !this.checked;
+                if (!this.checked) compensationInput.value = ''; // nếu bỏ tick thì xóa luôn giá trị
+            });
+        });
+        document.addEventListener('DOMContentLoaded', function () {
+
+            // Khi người dùng bấm nút "Tạo báo cáo"
+            const reportModal = document.getElementById('createReportModal');
+            reportModal.addEventListener('show.bs.modal', function (event) {
+                const button = event.relatedTarget;
+                const orderId = button.getAttribute('data-order-id');
+                const itemId = button.getAttribute('data-item-id');
+
+                // Gán giá trị vào input hidden
+                document.getElementById('OrderIdInput').value = orderId;
+                document.getElementById('OrderItemIdInput').value = itemId;
+            });
+
+            // Khi submit form
+            const form = reportModal.querySelector('form');
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+
+                const formData = new FormData(form);
+
+                const response = await fetch('/Stores/Orders/CreateReport', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    alert(result.message);
+                    const modal = bootstrap.Modal.getInstance(reportModal);
+                    modal.hide();
+                    form.reset();
+                    location.reload(); // Reload để thấy kết quả mới
+                } else {
+                    alert(result.message || 'Đã xảy ra lỗi.');
+                    console.error(result.error);
+                }
+            });
+        });
+
+
+        //Chỉnh sửa đơn hàng
+        $(document).ready(function () {
+            // Mở modal
+            $('#btnEditOrder').on('click', function () {
+                $('#editOrderModal').modal('show');
+            });
+
+            // Lưu dữ liệu
+            $('#btnSaveOrder').on('click', function () {
+                const form = $('#editOrderForm');
+                const formData = form.serialize();
+
+                $.ajax({
+                    url: '@Url.Action("UpdateOrder", "Orders", new { orderId = Model.Order.Id })',
+                    type: 'PUT',
+                    data: formData,
+                    success: function (res) {
+                        if (res.success) {
+                            alert('Cập nhật đơn hàng thành công!');
+                            location.reload();
+                        } else {
+                            alert('Lỗi: ' + res.message);
+                        }
+                    },
+                    error: function () {
+                        alert('Không thể gửi yêu cầu!');
+                    }
+                });
+            });
+        });
+
+        //Chỉnh sửa ngày lưu kho
+        $(function () {
+            // Khi nhấn nút sửa
+            $(".edit-slot-btn").on("click", function () {
+                const slotId = $(this).data("slotid");
+                const assigned = $(this).data("assigned");
+                const released = $(this).data("released");
+
+                $("#slotId").val(slotId);
+                $("#assignedAt").val(assigned);
+                $("#releasedAt").val(released);
+
+                const modal = new bootstrap.Modal(document.getElementById("editSlotModal"));
+                modal.show();
+            });
+
+            // Submit form cập nhật
+            $("#editSlotForm").on("submit", function (e) {
+                e.preventDefault();
+
+                const data = {
+                    slotId: $("#slotId").val(),
+                    assignedAt: $("#assignedAt").val(),
+                    releasedAt: $("#releasedAt").val()
+                };
+
+                $.ajax({
+                    url: '@Url.Action("UpdateOrderWarehouseSlot", "Orders", new { orderId = Model.Order.Id })',
+                    type: 'PUT',
+                    data: data,
+                    success: function (res) {
+                        if (res.success) {
+                            alert(res.message || "Cập nhật thành công!");
+                            $("#editSlotModal").modal("hide");
+                            location.reload();
+                        } else {
+                            alert("⚠️ " + (res.message || "Có lỗi xảy ra."));
+                        }
+                    },
+                    error: function (xhr) {
+                        alert("❌ Lỗi máy chủ: " + xhr.statusText);
+                    }
+                });
+            });
+        });
+    </script>
+}
